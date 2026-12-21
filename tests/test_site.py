@@ -809,3 +809,14 @@ async def test_a_page_is_sent_compressed_and_is_not_sent_again_when_it_did_not_c
 
     image = await site.get("/favicon.ico", headers={"Accept-Encoding": "gzip"})
     assert "content-encoding" not in image.headers
+
+
+async def test_verification_files_are_only_served_on_the_production_host(
+    serve: Serve, site: httpx2.AsyncClient
+) -> None:
+    async with serve(public_base_url="https://relaydeck.onrender.com") as production:
+        sitemap = await page(production, "/sitemap.xml")
+        for path in ("/googlefa98f6a7c4649678.html", "/BingSiteAuth.xml", "/58c8cf92a3ed6f49e23359afebbf72f2.txt"):
+            assert (await production.get(path)).status_code == 200
+            assert (await site.get(path)).status_code == 404
+            assert path not in sitemap

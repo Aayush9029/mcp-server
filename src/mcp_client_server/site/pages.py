@@ -175,6 +175,17 @@ def build_site(settings: Settings, limits: Limits, root: Path | None = None) -> 
     pages["/llms-full.txt"] = cached(llms_full_txt(settings, docs), TEXT, SHORT)
     pages["/robots.txt"] = cached(_robots(settings.base_url), TEXT, DAY)
     pages["/sitemap.xml"] = cached(_sitemap(settings.base_url, site_paths), XML, DAY)
+    if settings.base_url == "https://relaydeck.onrender.com":
+        google_file = "googlefa98f6a7c4649678.html"
+        pages[f"/{google_file}"] = cached(f"google-site-verification: {google_file}", HTML, DAY)
+        pages["/BingSiteAuth.xml"] = cached(
+            '<?xml version="1.0" encoding="utf-8"?>\n<users>\n'
+            "  <user>C5DFA5AE385CE3123F3D96EC82DF9F5B</user>\n</users>\n",
+            XML,
+            DAY,
+        )
+        key = "58c8cf92a3ed6f49e23359afebbf72f2"
+        pages[f"/{key}.txt"] = cached(key, TEXT, DAY)
     icon = assets.by_name("img/favicon.ico")
     pages["/favicon.ico"] = cached(icon.body, icon.media_type, DAY)
 
